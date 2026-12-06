@@ -24,6 +24,9 @@ FW_CXX    := $(FW_ROOT)/src/usb_shared.cpp $(FW_ROOT)/src/midi_usb_transport.cpp
 # notes (CTRL types 6/7) through, as a USB-MIDI keyboard's
 FW_C      := $(FW_ROOT)/src/belt_core_alchemy.c $(FW_ROOT)/src/versio_alloc.c $(FW_ROOT)/src/punch_fx.c \
              $(FW_ROOT)/src/usb_midi_keys.c
+# the chord sources (Pads/Seq/CV/MIDI) and the chord sequencer, on branches
+# that have them (claude/belt-combined and later)
+FW_C      += $(wildcard $(FW_ROOT)/src/chord_src.c $(FW_ROOT)/src/vendor/seq.c)
 FW_INCS   := -I$(FW_ROOT)/src -I$(FW_ROOT)/src/vendor -Iinclude/fw/usbd
 FW_DEFS   := -DBELT_VERSION=\"emu\" -DBELT_GIT_HASH=\"$(shell git -C $(FW_ROOT) rev-parse --short HEAD)\"
 FW_CFLAGS := -ffast-math -fno-finite-math-only

@@ -1,0 +1,69 @@
+# Belt follows PROTECTOR's chords from a USB-MIDI keyboard on the Lab's USB
+# host port (Launchpad mode): key (CC86) and scale (CC87) move KEY/SCALE as
+# the Launchpad pads do, the chord's notes on channel 16 become the
+# harmonies, and Stop or CC123 lets the chord go. Needs a Belt with
+# umk_keys_rx_ctl (belt-alchemy claude/protector-chords and later).
+#!args --usb launchpad
+wait 4500
+pot 1 0.04
+pot 2 0.17
+pot 3 0.0
+pot 4 1.0
+pot 5 0.9
+silence
+wait 500
+# -- key A (9), PROTECTOR minor (0) -> Belt A Minor
+keys BF 56 09
+keys BF 57 00
+wait 400
+expect lp 6 2 45
+expect lp 3 4 53
+# -- PROTECTOR dorian (1) on D -> Belt D Dorian
+keys BF 56 02
+keys BF 57 01
+wait 400
+expect lp 2 2 45
+expect lp 5 4 53
+# -- E phrygian (2) -> the same notes as C Major
+keys BF 56 04
+keys BF 57 02
+wait 400
+expect lp 1 2 45
+expect lp 2 4 53
+# -- out of range: ignored
+keys BF 56 0C
+keys BF 57 08
+wait 400
+expect lp 1 2 45
+expect lp 2 4 53
+# -- back to A minor; a sung A: the harmonies come from the scale (C, E)
+keys BF 56 09
+keys BF 57 00
+wait 300
+sing 220
+wait 1000
+expect tone 329.63 > 0.02
+expect tone 174.61 < 0.005
+# -- PROTECTOR plays F A C on channel 16: the harmonies take F, drop E
+keys 9F 35 64
+keys 9F 39 64
+keys 9F 3C 64
+wait 1200
+expect tone 174.61 > 0.02
+expect tone 329.63 < 0.005
+# -- Stop: the chord is let go, back to the scale's harmonies
+keys FC 00 00
+wait 1200
+expect tone 174.61 < 0.005
+expect tone 329.63 > 0.02
+# -- again, and CC123 (all notes off) lets it go too
+keys 9F 35 64
+keys 9F 39 64
+keys 9F 3C 64
+wait 1200
+expect tone 174.61 > 0.02
+keys BF 7B 00
+wait 1200
+expect tone 174.61 < 0.005
+expect tone 329.63 > 0.02
+expect finite

@@ -83,3 +83,17 @@ namespace picker {
 phone::IFirmwareSwitcher& Remote() { return g_no_firmware; }
 void Service(uint32_t) {}
 } // namespace picker
+
+/* ---- the rear MIDI header (USART1, "Chords from: MIDI") ----
+ * Branches with rear_midi.h: nothing is wired to the rear header in the
+ * emulator, so no bytes ever arrive. */
+#if __has_include("rear_midi.h")
+#include "rear_midi.h"
+namespace rearmidi {
+void     Init() {}
+void     Enable(bool) {}
+void     Poll(NoteFn) {}
+uint32_t Bytes() { return 0; }
+uint32_t Dropped() { return 0; }
+} // namespace rearmidi
+#endif

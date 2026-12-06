@@ -86,6 +86,8 @@ uint8_t emu::ctl::XlButtonLed(int row, int col) { return g_xl_btn_led[row][col].
 
 void     emu::ctl::PadSet(uint32_t bit, bool down) { if (down) g_pad |= bit; else g_pad &= ~bit; }
 uint32_t emu::ctl::PadMask() { return g_pad.load(); }
+/* The single-file controller layer has no keyboard path: `keys` does nothing. */
+void emu::ctl::KeysPacket(const uint8_t*) {}
 void     emu::PadSetButtons(uint32_t mask) { g_pad = mask; }
 
 /* ------------------------------------------------------------ firmware side */

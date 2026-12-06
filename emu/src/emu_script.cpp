@@ -31,6 +31,9 @@
  *   xl knob <row 1-3> <col> <0-127>  Launch Control XL; xl fader <col> <v>;
  *   xl button <row 1-2> <col> [press|release]
  *   pad <a|b|x|y|lb|rb|lt|rt|up|down|left|right|l3|r3> [tap|press|release]
+ *   keys <hex> <hex> <hex>           a USB-MIDI keyboard on the host port sends one
+ *                                    MIDI message (status, data, data; e.g. 9F 3C 64
+ *                                    = note 60 on channel 16; FC = Stop)
  *   expect lp <col> <row> <colour> | expect lp top|side <n> <colour>
  *                                    (<colour> a number = that palette index)
  *   expect ring <pot> > | < <n>      lit LEDs on that pot's ring
@@ -244,6 +247,14 @@ int emu_script_run(const char* path)
                 if (!press && !rel) sleep_ms(80);
                 if (!press) emu::ctl::XlButton(r, cl, false);
             }
+        }
+        else if (C == "keys")
+        {
+            const uint8_t st = (uint8_t)std::strtoul(a, nullptr, 16);
+            uint8_t pk[4] = {0, st, (uint8_t)std::strtoul(b, nullptr, 16), (uint8_t)std::strtoul(c, nullptr, 16)};
+            if (st >= 0xF8 || st == 0xFC) { pk[0] = 0x0F; pk[2] = pk[3] = 0; }   /* single-byte realtime */
+            else pk[0] = (uint8_t)(st >> 4);                                      /* CIN = status nibble */
+            emu::ctl::KeysPacket(pk);
         }
         else if (C == "pad")
         {

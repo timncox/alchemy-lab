@@ -55,6 +55,9 @@ uint8_t XlButtonLed(int row, int col);
 /* Haute42: XInput bits (launchpad.h pad::k*) */
 void     PadSet(uint32_t bit, bool down);
 uint32_t PadMask();
+/* A USB-MIDI keyboard on the host port (split controller layer only): one
+ * 4-byte USB-MIDI event packet, as the device would send it. */
+void     KeysPacket(const uint8_t* pkt);
 } // namespace ctl
 /* The front USB-C's device side over TCP (emu_hostlink.cpp, --hostlink).
  * Start: listen on 127.0.0.1:port, print "HostLink on 127.0.0.1:<port>".
