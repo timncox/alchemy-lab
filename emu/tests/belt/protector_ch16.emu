@@ -1,0 +1,52 @@
+# Belt's Keys ch (Settings, Firmware page, P5; 16 by default): a USB
+# keyboard is heard on channel 16 only. PROTECTOR sends its parts on 1-8
+# and Belt's chord, key and scale on 16; the parts must not reach Belt.
+# Needs a Belt with umk_keys_set_channel (belt-alchemy claude/protector-ch16).
+#!args --usb launchpad
+wait 4500
+pot 1 0.04
+pot 2 0.17
+pot 3 0.0
+pot 4 1.0
+pot 5 0.9
+silence
+wait 500
+# -- a key CC on ch1 is ignored; on ch16 it moves KEY (A minor)
+keys B0 56 02
+keys B0 57 01
+wait 400
+expect lp 1 2 45
+keys BF 56 09
+keys BF 57 00
+wait 400
+expect lp 6 2 45
+expect lp 3 4 53
+sing 220
+wait 1000
+expect tone 329.63 > 0.02
+expect tone 174.61 < 0.005
+# -- drums (ch10) and a bass (ch2) play F and D: Belt does not follow them
+keys 99 35 64
+keys 91 26 64
+keys 91 32 64
+wait 1200
+expect tone 174.61 < 0.005
+expect tone 329.63 > 0.02
+# -- the chord F A C on ch16: the harmonies take F
+keys 9F 35 64
+keys 9F 39 64
+keys 9F 3C 64
+wait 1200
+expect tone 174.61 > 0.02
+expect tone 329.63 < 0.005
+# -- a part lets go of F on ch1 (and sends all notes off on ch2): the chord stays
+keys 80 35 00
+keys B1 7B 00
+wait 1200
+expect tone 174.61 > 0.02
+# -- Stop lets the chord go
+keys FC 00 00
+wait 1200
+expect tone 174.61 < 0.005
+expect tone 329.63 > 0.02
+expect finite
