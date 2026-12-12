@@ -71,6 +71,7 @@ void Poll();
 } // namespace hostlink
 namespace usbdev {
 void MarkFirmwareThread();
+void FromHost(const uint8_t* p, size_t len);   /* script: raw MIDI from the cable's host */
 void Service();
 } // namespace usbdev
 

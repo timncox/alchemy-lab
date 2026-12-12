@@ -1,0 +1,50 @@
+# Belt with no hub: the SMK-37 hosts the Lab (PROTECTOR's CLOCK OUT = LAB,
+# keyboard on battery), the Lab is a USB MIDI device in Phone mode. The
+# chord on channel 16, CC 86/87 and Stop reach Belt over that link; the
+# parts on other channels don't. Needs belt-alchemy 0.2.2
+# (claude/protector-lab-link: MidiUsbHostTransport::ReadVoice).
+#!args --usb phone
+wait 4500
+pot 1 0.04
+pot 2 0.17
+pot 3 0.0
+pot 4 1.0
+pot 5 0.9
+silence
+wait 500
+# -- clock and Start as LAB sends them: no effect on the harmonies
+devmidi FA
+devmidi F8
+devmidi F8
+# -- a key CC on ch1 is ignored; on ch16 key A, scale minor
+devmidi B0 56 02
+devmidi BF 56 09
+devmidi BF 57 00
+wait 400
+sing 220
+wait 1000
+expect tone 329.63 > 0.02
+expect tone 174.61 < 0.005
+# -- drums (ch10) and a bass (ch2) play F and D: Belt does not follow them
+devmidi 99 35 64
+devmidi 91 26 64
+devmidi 91 32 64
+wait 1200
+expect tone 174.61 < 0.005
+expect tone 329.63 > 0.02
+# -- the chord F A C on ch16: the harmonies take F
+devmidi 9F 35 64
+devmidi 9F 39 64
+devmidi 9F 3C 64
+wait 1200
+expect tone 174.61 > 0.02
+expect tone 329.63 < 0.005
+# -- a part lets go of F on ch1 (and all notes off on ch2): the chord stays
+devmidi 81 35 00
+devmidi B1 7B 00
+wait 1200
+expect tone 174.61 > 0.02
+# -- Stop lets the chord go
+devmidi FC
+wait 1200
+expect tone 174.61 < 0.005

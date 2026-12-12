@@ -74,6 +74,8 @@ struct Packer
     uint8_t sx[3];
     int     n      = 0;
     bool    in_sx  = false;
+    uint8_t cm[3];            /* a channel message being collected */
+    int     cn = 0, cneed = 0;
 
     template <typename Out>
     void Single(uint8_t b, Out&& out)
@@ -122,7 +124,27 @@ struct Packer
             return;
         }
         if (in_sx) FlushPartial(out);   /* another status ends it */
-        Single(b, out);                 /* notes etc.: the firmware ignores them */
+        if (b >= 0x80u && b < 0xF0u)    /* a channel message: one packet, CIN = its kind */
+        {
+            cm[0] = b;
+            cn    = 1;
+            cneed = ((b & 0xF0u) == 0xC0u || (b & 0xF0u) == 0xD0u) ? 2 : 3;
+            return;
+        }
+        if (b < 0x80u && cneed)
+        {
+            cm[cn++] = b;
+            if (cn == cneed)
+            {
+                const uint8_t p[4] = {(uint8_t)(cm[0] >> 4), cm[0], cm[1], cneed > 2 ? cm[2] : (uint8_t)0u};
+                out(p);
+                cn    = 0;
+                cneed = 0;
+            }
+            return;
+        }
+        cneed = 0;
+        Single(b, out);                 /* anything else: one byte */
     }
 };
 Packer g_packer;
@@ -147,6 +169,14 @@ void drop_client(const char* why)
 /* ------------------------------------------------------ firmware side ---- */
 
 void emu::usbdev::Attach() { g_attached = true; }
+
+/* The script's "devmidi": raw MIDI from the host on the cable (a keyboard
+ * hosting the Lab), as if a client had sent it. */
+void emu::usbdev::FromHost(const uint8_t* p, size_t len)
+{
+    std::lock_guard<std::mutex> lk(g_mu);
+    if (g_rx.size() + len <= kRxCap) g_rx.insert(g_rx.end(), p, p + len);
+}
 void emu::usbdev::Detach() { g_attached = false; }
 void emu::usbdev::SetRx(void (*fn)(uint8_t*, uint32_t*)) { g_rx_cb = fn; }
 void emu::usbdev::SetRxAudio(void (*fn)(const uint8_t*, uint32_t)) { g_rx_audio_cb = fn; }

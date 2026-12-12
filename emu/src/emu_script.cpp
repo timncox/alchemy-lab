@@ -256,6 +256,18 @@ int emu_script_run(const char* path)
             else pk[0] = (uint8_t)(st >> 4);                                      /* CIN = status nibble */
             emu::ctl::KeysPacket(pk);
         }
+        else if (C == "devmidi")
+        {
+            /* devmidi <status> [d1 [d2]] (hex): raw MIDI from the host on
+             * the front USB-C while the Lab is a device (Phone modes) -- a
+             * keyboard hosting it, as PROTECTOR's CLOCK OUT = LAB does */
+            uint8_t m[3];
+            size_t  n = 0;
+            m[n++] = (uint8_t)std::strtoul(a, nullptr, 16);
+            if (*b) m[n++] = (uint8_t)std::strtoul(b, nullptr, 16);
+            if (*c) m[n++] = (uint8_t)std::strtoul(c, nullptr, 16);
+            emu::usbdev::FromHost(m, n);
+        }
         else if (C == "pad")
         {
             /* pad <a|b|x|y|lb|rb|lt|rt|up|down|left|right|l3|r3> [tap|press|release] */
