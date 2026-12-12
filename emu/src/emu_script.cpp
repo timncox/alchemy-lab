@@ -268,6 +268,14 @@ int emu_script_run(const char* path)
             if (*c) m[n++] = (uint8_t)std::strtoul(c, nullptr, 16);
             emu::usbdev::FromHost(m, n);
         }
+        else if (C == "devpkt")
+        {
+            /* devpkt <b0> <b1> <b2> <b3> (hex): one USB-MIDI event packet
+             * from the cable's host, CIN and cable bits as given */
+            const uint8_t pk[4] = {(uint8_t)std::strtoul(a, nullptr, 16), (uint8_t)std::strtoul(b, nullptr, 16),
+                                   (uint8_t)std::strtoul(c, nullptr, 16), (uint8_t)std::strtoul(d, nullptr, 16)};
+            emu::usbdev::FromHostPacket(pk);
+        }
         else if (C == "pad")
         {
             /* pad <a|b|x|y|lb|rb|lt|rt|up|down|left|right|l3|r3> [tap|press|release] */

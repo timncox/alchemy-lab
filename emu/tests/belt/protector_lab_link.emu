@@ -1,8 +1,8 @@
 # Belt with no hub: the SMK-37 hosts the Lab (PROTECTOR's CLOCK OUT = LAB,
 # keyboard on battery), the Lab is a USB MIDI device in Phone mode. The
 # chord on channel 16, CC 86/87 and Stop reach Belt over that link; the
-# parts on other channels don't. Needs belt-alchemy 0.2.2
-# (claude/protector-lab-link: MidiUsbHostTransport::ReadVoice).
+# parts on other channels don't. Needs belt-alchemy 0.2.3
+# (claude/protector-lab-link: MidiUsbHostTransport::ReadVoice, B3 link light).
 #!args --usb phone
 wait 4500
 pot 1 0.04
@@ -46,5 +46,23 @@ wait 1200
 expect tone 174.61 > 0.02
 # -- Stop lets the chord go
 devmidi FC
+wait 1200
+expect tone 174.61 < 0.005
+# -- 0.2.3: B3 lights white while notes come in over the link, any channel
+devmidi 91 30 64
+wait 60
+expect led b3 white
+wait 600
+expect led b3 purple
+devmidi 81 30 00
+# -- 0.2.3: a host that sets the CIN or cable bits its own way (here cable 1,
+# CIN 0) still gets its chord heard: picked by the status byte
+devpkt 10 9F 35 64
+devpkt 10 9F 39 64
+devpkt 10 9F 3C 64
+wait 1200
+expect tone 174.61 > 0.02
+expect led b2 white
+devpkt 1F FC 00 00
 wait 1200
 expect tone 174.61 < 0.005

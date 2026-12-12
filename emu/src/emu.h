@@ -72,6 +72,7 @@ void Poll();
 namespace usbdev {
 void MarkFirmwareThread();
 void FromHost(const uint8_t* p, size_t len);   /* script: raw MIDI from the cable's host */
+void FromHostPacket(const uint8_t p[4]);        /* script: one USB-MIDI packet from it, as is */
 void Service();
 } // namespace usbdev
 

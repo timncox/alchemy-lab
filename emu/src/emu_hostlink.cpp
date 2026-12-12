@@ -55,6 +55,7 @@ std::mutex g_mu;
  * stops being read (TCP pushes back on the client) or Transmit says busy
  * (the firmware keeps its chunk and retries, as with a busy endpoint). */
 std::vector<uint8_t> g_rx, g_tx;
+std::vector<uint8_t> g_rx_pkts;   /* the script's "devpkt": whole USB-MIDI packets, as they are */
 constexpr size_t     kRxCap = 64u * 1024u, kTxCap = 64u * 1024u;
 
 std::atomic<bool> g_attached{false};
@@ -172,6 +173,12 @@ void emu::usbdev::Attach() { g_attached = true; }
 
 /* The script's "devmidi": raw MIDI from the host on the cable (a keyboard
  * hosting the Lab), as if a client had sent it. */
+void emu::usbdev::FromHostPacket(const uint8_t p[4])
+{
+    std::lock_guard<std::mutex> lk(g_mu);
+    g_rx_pkts.insert(g_rx_pkts.end(), p, p + 4);
+}
+
 void emu::usbdev::FromHost(const uint8_t* p, size_t len)
 {
     std::lock_guard<std::mutex> lk(g_mu);
@@ -206,6 +213,22 @@ void emu::usbdev::Service()
     /* At most 256 MIDI bytes per call (SleepMs runs about every millisecond
      * in a control loop): ~250 kB/s, far above what HostLink needs, and
      * well inside the firmware's receive ring between two of its reads. */
+    {   /* raw packets first, as the host sent them (CIN and cable bits untouched) */
+        uint8_t  pb[64];
+        uint32_t pl = 0;
+        {
+            std::lock_guard<std::mutex> lk(g_mu);
+            pl = (uint32_t)(g_rx_pkts.size() < sizeof pb ? g_rx_pkts.size() : sizeof pb);
+            std::memcpy(pb, g_rx_pkts.data(), pl);
+            g_rx_pkts.erase(g_rx_pkts.begin(), g_rx_pkts.begin() + (long)pl);
+        }
+        if (pl)
+        {
+            uint32_t l = pl;
+            if (cb) cb(pb, &l);
+            else acb(pb, l);
+        }
+    }
     uint8_t raw[256];
     size_t  n = 0;
     {
