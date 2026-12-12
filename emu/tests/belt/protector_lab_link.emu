@@ -1,8 +1,8 @@
 # Belt with no hub: the SMK-37 hosts the Lab (PROTECTOR's CLOCK OUT = LAB,
 # keyboard on battery), the Lab is a USB MIDI device in Phone mode. The
 # chord on channel 16, CC 86/87 and Stop reach Belt over that link; the
-# parts on other channels don't. Needs belt-alchemy 0.2.3
-# (claude/protector-lab-link: MidiUsbHostTransport::ReadVoice, B3 link light).
+# parts on other channels don't. Needs belt-alchemy 0.2.4
+# (claude/protector-lab-link: MidiUsbHostTransport::ReadVoice, B3 link light, /linkdiag.txt).
 #!args --usb phone
 wait 4500
 pot 1 0.04
@@ -66,3 +66,9 @@ expect led b2 white
 devpkt 1F FC 00 00
 wait 1200
 expect tone 174.61 < 0.005
+# -- 0.2.4: a link report goes to the card 20 s after power-up, with the
+# packets as they came (here the last ones above)
+wait 9000
+expect cardfile /linkdiag.txt report
+expect cardfile /linkdiag.txt 1ffc0000
+expect cardfile /linkdiag.txt 109f3c64

@@ -15,6 +15,8 @@ uintptr_t          PresetFlashBase();
 void               FormatCard();
 void               FillCard(const std::string& host_dir);
 void               WriteCardFile(const char* dir, const char* path, const char* text);
+/* Read a file off the card the firmware has mounted (for expect cardfile). */
+std::string        ReadCardFile(const char* path);
 
 /* The firmware's OLED lines, if it has a screen (stubs_screen.cpp; a weak
  * default in emu_stubs.cpp returns false). */

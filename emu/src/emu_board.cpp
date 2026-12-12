@@ -337,6 +337,18 @@ void emu::WriteCardFile(const char* dir, const char* path, const char* text)
     f_mount(nullptr, "0:", 0);
 }
 
+std::string emu::ReadCardFile(const char* path)
+{
+    FIL f;
+    if (f_open(&f, path, FA_READ) != FR_OK) return std::string();
+    std::string out;
+    char        buf[256];
+    UINT        r = 0;
+    while (f_read(&f, buf, sizeof buf, &r) == FR_OK && r > 0) out.append(buf, r);
+    f_close(&f);
+    return out;
+}
+
 /* The Seed's user LED (nothing draws it) and its DAC (J7, J8). */
 static bool g_seed_led = false;
 namespace alchemy { void dac_drive(uint8_t jack, uint16_t code); }

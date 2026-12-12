@@ -285,6 +285,22 @@ int emu_script_run(const char* path)
             else if (!std::strcmp(b, "release")) emu::ctl::PadSet(bit, false);
             else { emu::ctl::PadSet(bit, true); sleep_ms(80); emu::ctl::PadSet(bit, false); }
         }
+        else if (C == "expect" && !std::strcmp(a, "cardfile"))
+        {
+            /* expect cardfile <path> <word>: the file is on the card and
+             * holds <word> (a word starting with ! must be absent) */
+            const std::string txt = emu::ReadCardFile(b);
+            const bool        neg = c[0] == '!';
+            const bool        has = !txt.empty() && txt.find(neg ? c + 1 : c) != std::string::npos;
+            const bool        ok  = !txt.empty() && (neg ? !has : has);
+            std::printf("%s line %d: cardfile %s %s%s\n", ok ? "PASS" : "FAIL", line_no, b, c,
+                        txt.empty() ? " (no file)" : "");
+            if (!ok)
+            {
+                std::printf("---\n%s---\n", txt.c_str());
+                fails++;
+            }
+        }
         else if (C == "expect" && !std::strcmp(a, "lp"))
         {
             /* expect lp <col> <row> <colour> | expect lp top <n> <colour> */
